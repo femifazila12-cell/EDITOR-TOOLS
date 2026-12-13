@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090914">
+<title>EDITOR TOOLS</title>
+<style>
+:root{
+--bg:#080812;--glass:rgba(255,255,255,.075);
+--line:rgba(255,255,255,.15);--text:#f7f5ff;
+--muted:#aaa5bd;--purple:#a78bfa;
+--shadow:0 20px 65px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;min-height:100vh;color:var(--text);
+font:15px/1.55 Inter,system-ui,sans-serif;
+background:
+radial-gradient(ellipse at 12% 8%,rgba(124,58,237,.34),transparent 34%),
+radial-gradient(ellipse at 88% 28%,rgba(217,70,239,.18),transparent 32%),
+radial-gradient(ellipse at 52% 100%,rgba(59,130,246,.13),transparent 38%),var(--bg);
+background-attachment:fixed
+}
+body:before{
+content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;
+background-image:
+linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+background-size:42px 42px
+}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.topbar{
+position:sticky;top:0;z-index:10;
+border-bottom:1px solid var(--line);
+background:rgba(10,9,22,.58);
+backdrop-filter:blur(22px)
+}
+.top-inner{
+max-width:1120px;margin:auto;padding:13px 22px;
+display:flex;align-items:center;justify-content:space-between;gap:18px
+}
+.brand{font-size:21px;font-weight:950;letter-spacing:-1px;line-height:1}
+.brand span{color:#c4b5fd}
+.brand small{
+display:block;font-size:9px;letter-spacing:3px;
+color:#aaa5bd;margin-top:7px;font-weight:750
+}
+.nav{display:flex;gap:22px;color:#c9c4d8;font-size:13px}
+.nav a:hover{color:white}
+main{max-width:1050px;margin:auto;padding:76px 22px 80px}
+.hero{text-align:center}
+.eyebrow{
+display:inline-flex;align-items:center;gap:9px;padding:7px 13px;
+border:1px solid rgba(196,181,253,.3);border-radius:99px;
+background:rgba(167,139,250,.1);color:#ddd2ff;
+font-size:11px;font-weight:800;letter-spacing:.8px;
+backdrop-filter:blur(12px)
+}
+.live-dot{
+width:7px;height:7px;border-radius:50%;
+background:#c4b5fd;box-shadow:0 0 13px #a78bfa
+}
+h1{
+font-size:clamp(38px,7vw,68px);line-height:1.04;
+letter-spacing:-3px;margin:23px 0 16px;font-weight:900
+}
+h1 em{
+font-style:normal;
+background:linear-gradient(100deg,#ddd6fe,#a78bfa 48%,#f0abfc);
+background-clip:text;color:transparent
+}
+.subtitle{max-width:600px;margin:0 auto 32px;color:var(--muted);font-size:15px}
+.glass{
+background:var(--glass);border:1px solid var(--line);
+box-shadow:var(--shadow);backdrop-filter:blur(22px)
+}
+.search-wrap{
+max-width:740px;margin:auto;padding:8px;border-radius:19px;
+display:flex;gap:9px;background:rgba(255,255,255,.085);
+border:1px solid rgba(255,255,255,.2);
+box-shadow:0 18px 60px rgba(0,0,0,.28)
+}
+.search-wrap input{
+flex:1;min-width:0;background:transparent;border:0;outline:0;
+color:white;padding:12px 14px;font-size:14px
+}
+.search-wrap input::placeholder{color:#918ba5}
+.primary{
+border:1px solid rgba(255,255,255,.2);border-radius:13px;
+padding:0 22px;min-height:47px;color:white;font-weight:850;
+background:linear-gradient(130deg,#9b7cf6,#7544d5 60%,#b65be9);
+box-shadow:0 8px 25px rgba(124,58,237,.32)
+}
+.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.primary:disabled{opacity:.55;cursor:wait;transform:none}
+.platforms{
+display:flex;justify-content:center;flex-wrap:wrap;
+gap:9px;margin:22px auto 0
+}
+.platform{
+border:1px solid var(--line);background:rgba(255,255,255,.055);
+color:#c9c4d8;padding:9px 15px;border-radius:12px;
+font-size:12px;font-weight:750;backdrop-filter:blur(12px)
+}
+.platform.active{
+background:rgba(167,139,250,.2);
+border-color:rgba(196,181,253,.6);color:#eee8ff
+}
+.try{
+margin:27px 0 10px;color:#918ba5;font-size:10px;
+font-weight:800;letter-spacing:1.8px
+}
+.chips{
+display:flex;justify-content:center;gap:8px;flex-wrap:wrap
+}
+.chip{
+border:1px solid rgba(255,255,255,.12);
+background:rgba(255,255,255,.045);border-radius:99px;
+padding:8px 14px;color:#d0cadd;font-size:12px
+}
+.chip:hover{border-color:#b69cff;background:rgba(167,139,250,.13);color:white}
+.results{margin-top:68px}
+.results-head{
+display:flex;justify-content:space-between;align-items:end;
+gap:15px;margin-bottom:18px
+}
+.results-head h2{font-size:21px;margin:0;letter-spacing:-.5px}
+.hint{font-size:12px;color:#a49db5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.video{
+overflow:hidden;border-radius:17px;background:rgba(255,255,255,.065);
+border:1px solid rgba(255,255,255,.14);
+backdrop-filter:blur(18px);box-shadow:0 12px 35px rgba(0,0,0,.22);
+transition:.2s
+}
+.video:hover{transform:translateY(-4px);border-color:rgba(196,181,253,.55)}
+.thumb{display:block;aspect-ratio:16/9;position:relative;background:#211b31}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.play{
+position:absolute;inset:0;display:grid;place-items:center;
+background:rgba(0,0,0,.16)
+}
+.play b{
+width:44px;height:44px;border-radius:50%;display:grid;
+place-items:center;padding-left:3px;background:rgba(13,10,25,.78);
+border:1px solid rgba(255,255,255,.3)
+}
+.vbody{padding:13px}
+.vtitle{
+font-size:13px;line-height:1.45;font-weight:800;
+display:-webkit-box;-webkit-line-clamp:2;
+-webkit-box-orient:vertical;overflow:hidden;min-height:38px
+}
+.meta{font-size:11px;color:#a49db5;margin-top:8px}
+.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.smallbtn{
+border:1px solid rgba(255,255,255,.16);
+background:rgba(255,255,255,.06);border-radius:10px;
+padding:8px 10px;color:#e5def5;font-size:11px;font-weight:750
+}
+.smallbtn:hover{border-color:#b69cff;background:rgba(167,139,250,.13)}
+.status{padding:30px 20px;text-align:center;border-radius:17px;color:#aaa5bd}
+.status strong{display:block;color:#f4efff;font-size:15px;margin-bottom:5px}
+.status p{margin:0;font-size:12px}
+.more{text-align:center;margin:22px}
+.footer{
+text-align:center;border-top:1px solid rgba(255,255,255,.1);
+padding:25px;color:#8d879f;font-size:11px
+}
+.modal{
+display:none;position:fixed;inset:0;z-index:30;
+background:rgba(3,2,10,.82);backdrop-filter:blur(12px);
+padding:20px;align-items:center;justify-content:center
+}
+.modal.show{display:flex}
+.modalbox{width:min(850px,100%);padding:13px;border-radius:18px}
+.modalbar{
+display:flex;justify-content:space-between;
+align-items:center;padding:3px 4px 12px
+}
+.modalbar button{
+background:rgba(255,255,255,.1);border:1px solid var(--line);
+color:white;border-radius:9px;padding:8px 12px
+}
+.frame{aspect-ratio:16/9}
+.frame iframe{width:100%;height:100%;border:0;border-radius:12px}
+@media(max-width:760px){
+main{padding-top:56px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nav{gap:12px}
+}
+@media(max-width:520px){
+.top-inner{padding:12px 15px}
+.brand{font-size:19px}
+.nav{font-size:11px;gap:11px}
+.nav a:nth-child(2){display:none}
+main{padding:48px 15px 60px}
+h1{letter-spacing:-2px}
+.subtitle{font-size:13px}
+.search-wrap{padding:6px}
+.search-wrap input{padding:10px 8px;font-size:12px}
+.primary{padding:0 13px;min-height:42px;font-size:12px}
+.grid{grid-template-columns:1fr}
+.results{margin-top:49px}
+.results-head{align-items:start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+<div class="top-inner">
+<a class="brand" href="#">
+EDITOR <span>TOOLS</span>
+<small>VIDEO & PRESET FINDER</small>
+</a>
+<nav class="nav">
+<a href="#">Beranda</a>
+<a href="#hasil">Hasil Pencarian</a>
+<a href="#tentang">Tentang</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<div class="eyebrow">
+<span class="live-dot"></span>
+EDITOR TOOLS · PRESET FINDER
+</div>
+
+<h1>Temukan preset,<br><em>mulai dari nama sound.</em></h1>
+
+<p class="subtitle">
+Cari preset dan tutorial editing berdasarkan nama sound atau gaya edit favoritmu.
+Pilih aplikasi, lalu jelajahi hasil video yang relevan.
+</p>
+
+<form class="search-wrap" id="searchForm">
+<input id="query" autocomplete="off"
+placeholder="Contoh: jedag jedug, velocity, shake..."
+aria-label="Nama sound atau gaya edit">
+<button class="primary" id="searchBtn" type="submit">Cari Preset ↗</button>
+</form>
+
+<div class="platforms">
+<button class="platform active" data-platform="Alight Motion" type="button">Alight Motion</button>
+<button class="platform" data-platform="CapCut" type="button">CapCut</button>
+<button class="platform" data-platform="After Effects" type="button">After Effects</button>
+<button class="platform" data-platform="Lightroom" type="button">Lightroom</button>
+</div>
+
+<div class="try">KATA KUNCI POPULER</div>
+<div class="chips">
+<button class="chip" type="button">Jedag jedug</button>
+<button class="chip" type="button">Velocity</button>
+<button class="chip" type="button">Slow motion</button>
+<button class="chip" type="button">Shake</button>
+<button class="chip" type="button">DJ remix</button>
+</div>
+</section>
+
+<section class="results" id="hasil">
+<div class="results-head">
+<div>
+<h2 id="resultTitle">Temukan preset favoritmu</h2>
+<div class="hint" id="resultHint">Hasil pencarian video ditampilkan dari YouTube.</div>
+</div>
+<div class="hint" id="count"></div>
+</div>
+
+<div id="results" class="status glass">
+<strong>Mulai pencarian preset</strong>
+<p>Masukkan nama sound atau pilih kata kunci populer di atas.</p>
+</div>
+
+<div class="more" id="moreWrap" hidden>
+<button class="smallbtn" id="moreBtn" type="button">Muat hasil lainnya</button>
+</div>
+</section>
+</main>
+
+<footer class="footer" id="tentang">
+EDITOR TOOLS · Platform pencarian preset dan video editing.
+</footer>
+
+<div class="modal" id="modal">
+<div class="modalbox glass">
+<div class="modalbar">
+<strong id="modalTitle">Preview video</strong>
+<button id="closeModal" type="button">Tutup ✕</button>
+</div>
+<div class="frame">
+<iframe id="player" title="Preview video"
+allow="autoplay; encrypted-media; picture-in-picture"
+allowfullscreen></iframe>
+</div>
+</div>
+</div>
+
+<script>
+const SEARCH_ENDPOINT = "/.netlify/functions/search";
+
+const $ = (selector) => document.querySelector(selector);
+let platform = "Alight Motion";
+let nextPage = "";
+let lastQuery = "";
+let lastVideos = [];
+
+document.querySelectorAll(".platform").forEach((button) => {
+button.addEventListener("click", () => {
+document.querySelectorAll(".platform").forEach((item) => {
+item.classList.remove("active");
+});
+button.classList.add("active");
+platform = button.dataset.platform;
+if (lastQuery) search(lastQuery, true);
+});
+});
+
+document.querySelectorAll(".chip").forEach((button) => {
+button.addEventListener("click", () => {
+$("#query").value = button.textContent.trim();
+search(button.textContent.trim(), true);
+});
+});
+
+$("#searchForm").addEventListener("submit", (event) => {
+event.preventDefault();
+search($("#query").value.trim(), true);
+});
+
+$("#moreBtn").addEventListener("click", () => {
+search(lastQuery, false, true);
+});
+
+$("#closeModal").addEventListener("click", closePlayer);
+$("#modal").addEventListener("click", (event) => {
+if (event.target === $("#modal")) closePlayer();
+});
+
+function closePlayer() {
+$("#modal").classList.remove("show");
+$("#player").src = "";
+}
+
+function escapeHtml(value) {
+return String(value).replace(/[&<>"']/g, (char) => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
+}
+
+function showStatus(title, message) {
+$("#results").className = "status glass";
+$("#results").innerHTML =
+`<strong>${escapeHtml(title)}</strong><p>${escapeHtml(message)}</p>`;
+$("#moreWrap").hidden = true;
+}
+
+async function search(query, reset = true, append = false) {
+if (!query) {
+showStatus("Kata kunci belum diisi",
+"Masukkan nama sound atau gaya edit terlebih dahulu.");
+return;
+}
+
+if (reset) {
+lastQuery = query;
+nextPage = "";
+lastVideos = [];
+}
+
+$("#searchBtn").disabled = true;
+$("#searchBtn").textContent = "Mencari...";
+$("#resultTitle").textContent = `Hasil untuk “${query}”`;
+$("#resultHint").textContent = `Kategori: ${platform} · Sumber: YouTube`;
+
+if (!append) {
+showStatus("Sedang mencari preset...",
+"Mengambil video yang relevan. Tunggu sebentar.");
+}
+
+try {
+const params = new URLSearchParams({q: query, platform});
+
+if (append && nextPage) {
+params.set("pageToken", nextPage);
+}
+
+const response = await fetch(
+`${SEARCH_ENDPOINT}?${params.toString()}`,
+{headers: {"Accept": "application/json"}}
+);
+
+const raw = await response.text();
+let data;
+
+try {
+data = JSON.parse(raw);
+} catch {
+throw new Error(
+"Server tidak mengirim JSON. Pastikan Netlify Function sudah di-deploy."
+);
+}
+
+if (!response.ok) {
+throw new Error(data.error || `Pencarian gagal (HTTP ${response.status}).`);
+}
+
+nextPage = data.nextPageToken || "";
+
+const videos = (data.items || []).filter(
+(video) => video.id && video.id.videoId
+);
+
+if (!append) lastVideos = [];
+lastVideos.push(...videos);
+
+renderVideos(lastVideos);
+
+$("#count").textContent = `${lastVideos.length} video ditemukan`;
+$("#moreWrap").hidden = !nextPage;
+
+if (!lastVideos.length) {
+showStatus("Belum ada hasil",
+"Coba kata kunci lain atau ganti kategori aplikasi.");
+}
+
+} catch (error) {
+showStatus("Pencarian tidak berhasil",
+error.message || "Terjadi kesalahan saat mencari preset.");
+} finally {
+$("#searchBtn").disabled = false;
+$("#searchBtn").textContent = "Cari Preset ↗";
+}
+}
+
+function renderVideos(videos) {
+if (!videos.length) return;
+
+$("#results").className = "grid";
+
+$("#results").innerHTML = videos.map((video) => {
+const id = video.id.videoId;
+const snippet = video.snippet || {};
+
+const thumbnail =
+snippet.thumbnails?.high?.url ||
+snippet.thumbnails?.medium?.url ||
+snippet.thumbnails?.default?.url || "";
+
+const date = snippet.publishedAt
+? new Date(snippet.publishedAt).toLocaleDateString("id-ID")
+: "";
+
+return `
+<article class="video">
+<a class="thumb"
+href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}"
+target="_blank" rel="noopener">
+<img loading="lazy" src="${escapeHtml(thumbnail)}"
+alt="Thumbnail video">
+<span class="play"><b>▶</b></span>
+</a>
+
+<div class="vbody">
+<div class="vtitle">
+${escapeHtml(snippet.title || "Video preset")}
+</div>
+
+<div class="meta">
+${escapeHtml(snippet.channelTitle || "YouTube")}
+${date ? " · " + date : ""}
+</div>
+
+<div class="actions">
+<button class="smallbtn" type="button"
+data-play="${escapeHtml(id)}"
+data-title="${escapeHtml(snippet.title || "Preview")}">
+▶ Preview
+</button>
+
+<a class="smallbtn"
+href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}"
+target="_blank" rel="noopener">
+Buka YouTube ↗
+</a>
+</div>
+</div>
+</article>
+`;
+}).join("");
+
+$("#results").querySelectorAll("[data-play]").forEach((button) => {
+button.addEventListener("click", () => {
+$("#modalTitle").textContent = button.dataset.title;
+$("#player").src =
+`https://www.youtube-nocookie.com/embed/${encodeURIComponent(button.dataset.play)}?autoplay=1`;
+$("#modal").classList.add("show");
+});
+});
+}
+</script>
+</body>
+</html>
